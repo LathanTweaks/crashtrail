@@ -120,12 +120,12 @@ them. CrashTrail never sends anything anywhere. Read the report before you post 
 
 | Area | Status |
 |---|---|
-| Parser, analysis, redaction and CLI: 49 tests on Python 3.10–3.13 (Linux) | VERIFIED |
+| Parser, analysis, redaction and CLI: 49 tests on Python 3.10–3.13, Linux and Windows | VERIFIED in CI |
 | Event XML in both shapes (Event Viewer export, wevtutil output), UTF-8 and UTF-16 | VERIFIED with made-up events built from the Windows event schema |
 | Live mode with a simulated `wevtutil` | VERIFIED |
-| Live mode against a real System log | UNVERIFIED until the Windows CI job runs (`test_live_reads_the_system_log`) |
+| Live mode against a real System log | VERIFIED in CI on GitHub's Windows runner (`test_live_reads_the_system_log`) |
 | Logs exported from a real PC that crashed | UNVERIFIED |
-| macOS | UNVERIFIED until CI runs |
+| macOS | UNVERIFIED (not in CI) |
 
 If CrashTrail misreads your log, please open an issue with the `--json`
 output (names are already removed).
