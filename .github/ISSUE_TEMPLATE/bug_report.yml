@@ -1,0 +1,24 @@
+name: Bug report
+description: CrashTrail misread a log, explained something wrongly, or crashed
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did CrashTrail report, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of `crashtrail --json`
+      description: Names are already removed. Check it before posting and remove anything else you consider private.
+      render: json
+  - type: input
+    id: version
+    attributes:
+      label: CrashTrail version and Windows version
+      placeholder: crashtrail 0.1.0 on Windows 11 24H2, Python 3.12
+    validations:
+      required: true
