@@ -7,11 +7,11 @@ means different things for different providers.
 | Provider | Event ID | What it means | How CrashTrail uses it |
 |---|---|---|---|
 | Microsoft-Windows-Kernel-Power | 41 | Windows started after it was not shut down cleanly | One unexpected restart. `BugcheckCode` other than 0 means a blue screen; `PowerButtonTimestamp` means the power button was held; `SleepInProgress` means it happened during sleep or wake; otherwise a sudden power loss or hard freeze |
-| Microsoft-Windows-WER-SystemErrorReporting (source BugCheck) | 1001 | "The computer has rebooted from a bugcheck" | Adds the stop code, its parameters and the dump file to the restart logged within 15 minutes before it, or is a blue screen on its own |
-| Microsoft-Windows-WHEA-Logger | 18 | Fatal hardware error | Joined to a restart within 15 minutes, or reported on its own |
+| Microsoft-Windows-WER-SystemErrorReporting (source BugCheck) | 1001 | "The computer has rebooted from a bugcheck" | Adds the stop code, its parameters and the dump file to the latest restart on the same computer logged within 15 minutes before it, or is a blue screen on its own |
+| Microsoft-Windows-WHEA-Logger | 18 | Fatal hardware error | Joined to the closest restart on the same computer within 15 minutes, or reported on its own |
 | Microsoft-Windows-WHEA-Logger | 1 | Fatal hardware error (older Windows) | Same as 18 |
 | Microsoft-Windows-WHEA-Logger | 17, 19, 47 | Corrected hardware error (PCIe, machine check, memory) | Counted in the summary |
-| EventLog | 6008 | "The previous system shutdown was unexpected" | An unexpected shutdown, unless a Kernel-Power 41 is within 15 minutes |
+| EventLog | 6008 | "The previous system shutdown was unexpected" | An unexpected shutdown, unless a restart on the same computer is within 15 minutes |
 | EventLog | 6005 | The event log service started (once per boot) | Counts boots |
 | Microsoft-Windows-Kernel-General | 12 | The operating system started | Counts boots when 6005 is missing |
 | User32 | 1074 | A program or user asked for a restart or shutdown | A planned restart, with the program, account, reason and comment |
