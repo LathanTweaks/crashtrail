@@ -119,6 +119,10 @@ def _near(a: datetime, b: datetime) -> bool:
     return abs(a - b) <= SAME_RESTART
 
 
+def _same_computer(restart: Incident, event: Event) -> bool:
+    return restart.evidence[0].computer.casefold() == event.computer.casefold()
+
+
 def _restart_incident(event: Event) -> Incident:
     code = event.number("BugcheckCode") or 0
     if code:
@@ -244,7 +248,15 @@ def analyze(events: Iterable[Event]) -> Analysis:
         code, params = parsed
         check = lookup(code)
         dump = event.get("param2") or event.get("1")
-        match = next((r for r in restarts if r.time <= event.time and _near(r.time, event.time)), None)
+        match = max(
+            (
+                r
+                for r in restarts
+                if _same_computer(r, event) and r.time <= event.time and _near(r.time, event.time)
+            ),
+            key=lambda r: (r.time, r.evidence[0].record),
+            default=None,
+        )
         if match is None:
             incident = Incident(
                 "blue-screen",
@@ -270,7 +282,11 @@ def analyze(events: Iterable[Event]) -> Analysis:
 
     for event in ordered:
         if event.provider == WHEA and event.event_id in FATAL_WHEA:
-            match = next((r for r in restarts if _near(r.time, event.time)), None)
+            match = min(
+                (r for r in restarts if _same_computer(r, event) and _near(r.time, event.time)),
+                key=lambda r: (abs(r.time - event.time), r.time > event.time),
+                default=None,
+            )
             note = "The hardware also recorded a fatal error for this restart (WHEA-Logger event {})."
             if match is not None:
                 match.evidence.append(event)
@@ -290,7 +306,7 @@ def analyze(events: Iterable[Event]) -> Analysis:
     for event in ordered:
         if not _is(event, EVENTLOG, 6008):
             continue
-        if any(_near(r.time, event.time) for r in restarts):
+        if any(_same_computer(r, event) and _near(r.time, event.time) for r in restarts):
             continue
         incidents.append(
             Incident(

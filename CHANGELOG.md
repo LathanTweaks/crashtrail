@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Pair crash evidence with the relevant nearby restart, and keep evidence from
+  different computers separate when reading multiple logs.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

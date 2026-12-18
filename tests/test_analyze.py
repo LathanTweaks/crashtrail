@@ -75,6 +75,44 @@ def test_crash_report_completes_the_restart() -> None:
     assert len(incident.evidence) == 2
 
 
+def test_crash_report_joins_the_most_recent_restart_on_the_same_computer() -> None:
+    analysis = analyze(
+        [
+            ev(KERNEL_POWER, 41, 0, BugcheckCode="0"),
+            ev(KERNEL_POWER, 41, 5, BugcheckCode="0"),
+            ev(KERNEL_POWER, 41, 6, computer="PC-2", BugcheckCode="0"),
+            ev(WER_SYSTEM, 1001, 7, computer="pc-1", param1="0x00000124", param2="MEMORY.DMP"),
+        ]
+    )
+    first, crash, other = analysis.incidents
+    assert [first.kind, crash.kind, other.kind] == ["power-loss", "blue-screen", "power-loss"]
+    assert crash.dump == "MEMORY.DMP"
+
+
+def test_fatal_hardware_error_joins_the_closest_restart_on_the_same_computer() -> None:
+    analysis = analyze(
+        [
+            ev(KERNEL_POWER, 41, 0, BugcheckCode="0"),
+            ev(KERNEL_POWER, 41, 5, BugcheckCode="0"),
+            ev(KERNEL_POWER, 41, 6, computer="PC-2", BugcheckCode="0"),
+            ev(WHEA, 18, 7, computer="pc-1"),
+        ]
+    )
+    assert [[e.event_id for e in i.evidence] for i in analysis.incidents] == [[41], [41, 18], [41]]
+
+
+def test_events_on_other_computers_are_not_suppressed_or_paired() -> None:
+    analysis = analyze(
+        [
+            ev(KERNEL_POWER, 41, 0, BugcheckCode="0"),
+            ev(EVENTLOG, 6008, 1, computer="PC-2"),
+            ev(WER_SYSTEM, 1001, 2, computer="PC-3", param1="0x00000124"),
+            ev(WHEA, 18, 3, computer="PC-4"),
+        ]
+    )
+    assert kinds(analysis) == ["power-loss", "unexpected-shutdown", "blue-screen", "hardware-error"]
+
+
 def test_crash_report_on_its_own_and_far_from_a_restart() -> None:
     analysis = analyze(
         [
