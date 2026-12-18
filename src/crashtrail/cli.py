@@ -32,6 +32,11 @@ def _parser() -> argparse.ArgumentParser:
         metavar="N",
         help="only look at the last N days (default: 30 for this PC's log, everything for files)",
     )
+    parser.add_argument(
+        "--evidence",
+        action="store_true",
+        help="show source event providers, IDs and record numbers in text and Markdown (always in JSON)",
+    )
     parser.add_argument("--no-planned", action="store_true", help="leave out planned restarts and shutdowns")
     parser.add_argument("--utc", action="store_true", help="show times in UTC instead of local time")
     parser.add_argument(
@@ -71,9 +76,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.json:
         sys.stdout.write(json_report(analysis, redact, include_planned))
     elif args.markdown:
-        sys.stdout.write(markdown_report(analysis, redact, zone, include_planned))
+        sys.stdout.write(
+            markdown_report(analysis, redact, zone, include_planned, show_evidence=args.evidence)
+        )
     else:
-        sys.stdout.write(text_report(analysis, redact, zone, include_planned))
+        sys.stdout.write(text_report(analysis, redact, zone, include_planned, show_evidence=args.evidence))
     return EXIT_FOUND if args.fail_on_crash and analysis.unexpected else EXIT_OK
 
 

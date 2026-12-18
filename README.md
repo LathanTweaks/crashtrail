@@ -85,11 +85,31 @@ crashtrail system.xml
 Binary `.evtx` files are not read directly. On Windows, convert one with
 `wevtutil qe System.evtx /lf:true /f:xml > system.xml`.
 
+### Verify a finding
+
+Add `--evidence` when a helper needs to see which System log records support
+each incident. For example, try this from a checkout:
+
+```bash
+crashtrail --utc --evidence tests/fixtures/gaming-pc.xml
+```
+
+The WHEA crash lists `Microsoft-Windows-WHEA-Logger 18 (record 1011)`
+alongside the other events from that reboot. The provider and event ID identify
+the event type; the record number identifies that specific entry in the source
+log. In Event Viewer, open an event’s **Details → XML View** to match its
+`EventRecordID`. Record numbers are local to each source log. The example
+above uses a synthetic fixture, not a personal log.
+
+This also works with `--markdown`. JSON already includes the same evidence
+in each incident’s `events` array.
+
 ### Options
 
 | Option | Effect |
 |---|---|
 | `--days N` | Only the last N days (for files: before the newest event) |
+| `--evidence` | Include source event providers, IDs and record numbers in text and Markdown |
 | `--no-planned` | Leave out planned restarts and shutdowns |
 | `--utc` | Show times in UTC instead of local time |
 | `--no-redact` | Show computer and user names |
