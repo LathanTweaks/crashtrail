@@ -6,6 +6,11 @@ All notable changes to this project are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Optional `--evidence` in text and Markdown reports shows the source event
+  provider, event ID and record number for each listed incident.
+
 ### Fixed
 
 - Pair crash evidence with the relevant nearby restart, and keep evidence from

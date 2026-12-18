@@ -53,6 +53,20 @@ def test_markdown(capsys: pytest.CaptureFixture[str]) -> None:
     assert "DESKTOP-EXAMPLE" not in out
 
 
+@pytest.mark.parametrize("fmt", [(), ("--markdown",)])
+def test_evidence_is_opt_in(capsys: pytest.CaptureFixture[str], fmt: tuple[str, ...]) -> None:
+    expected_event = "Microsoft-Windows-WHEA-Logger 18 (record 1011)"
+    code, default = run(capsys, *fmt, "--utc", GAMING)
+    assert code == 0 and "Evidence:" not in default
+    code, annotated = run(capsys, *fmt, "--utc", "--evidence", GAMING)
+    assert code == 0 and "Evidence:" in annotated
+    assert expected_event in annotated
+    assert "DESKTOP-EXAMPLE" not in annotated
+    if fmt == ("--markdown",):
+        whea_row = next(line for line in annotated.splitlines() if line.startswith("| 2026-11-24"))
+        assert expected_event in whea_row
+
+
 def test_json(capsys: pytest.CaptureFixture[str]) -> None:
     _, out = run(capsys, "--json", GAMING)
     data = json.loads(out)

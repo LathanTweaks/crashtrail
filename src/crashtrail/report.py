@@ -65,12 +65,23 @@ def summary_lines(analysis: Analysis, zone: tzinfo | None) -> list[str]:
     return lines
 
 
-def _incident_lines(incident: Incident, redact: Redactor, zone: tzinfo | None) -> list[str]:
+def _evidence(incident: Incident) -> str:
+    return "; ".join(
+        f"{event.provider} {event.event_id}" + (f" (record {event.record})" if event.record > 0 else "")
+        for event in incident.evidence
+    )
+
+
+def _incident_lines(
+    incident: Incident, redact: Redactor, zone: tzinfo | None, *, show_evidence: bool
+) -> list[str]:
     lines = [f"{_time(incident.time, zone)}  {redact(incident.title)}", f"    {redact(incident.detail)}"]
     if incident.parameters:
         lines.append(f"    Parameters: {', '.join(incident.parameters)}")
     if incident.dump:
         lines.append(f"    Crash dump: {redact(incident.dump)}")
+    if show_evidence and incident.evidence:
+        lines.append(f"    Evidence: {_evidence(incident)}.")
     return lines
 
 
@@ -84,14 +95,19 @@ def _shown(analysis: Analysis, include_planned: bool) -> list[Incident]:
 
 
 def text_report(
-    analysis: Analysis, redact: Redactor, zone: tzinfo | None, include_planned: bool = True
+    analysis: Analysis,
+    redact: Redactor,
+    zone: tzinfo | None,
+    include_planned: bool = True,
+    *,
+    show_evidence: bool = False,
 ) -> str:
     lines = [headline(analysis), *summary_lines(analysis, zone)]
     shown = _shown(analysis, include_planned)
     if shown:
         lines.append("")
         for incident in reversed(shown):
-            lines.extend(_incident_lines(incident, redact, zone))
+            lines.extend(_incident_lines(incident, redact, zone, show_evidence=show_evidence))
     return "\n".join(lines) + "\n"
 
 
@@ -101,7 +117,12 @@ def _cell(text: str) -> str:
 
 
 def markdown_report(
-    analysis: Analysis, redact: Redactor, zone: tzinfo | None, include_planned: bool = True
+    analysis: Analysis,
+    redact: Redactor,
+    zone: tzinfo | None,
+    include_planned: bool = True,
+    *,
+    show_evidence: bool = False,
 ) -> str:
     lines = [f"**CrashTrail: {headline(analysis)}**", ""]
     lines += [f"- {_cell(line)}" for line in summary_lines(analysis, zone)]
@@ -112,6 +133,8 @@ def markdown_report(
             detail = redact(incident.detail)
             if incident.parameters:
                 detail += f" Parameters: {', '.join(incident.parameters)}."
+            if show_evidence and incident.evidence:
+                detail += f" Evidence: {_evidence(incident)}."
             cells = [_time(incident.time, zone), redact(incident.title), detail]
             lines.append("| " + " | ".join(_cell(c) for c in cells) + " |")
     lines += ["", f"<sub>Made with CrashTrail {__version__} from the Windows event log.</sub>"]
