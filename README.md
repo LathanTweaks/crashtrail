@@ -53,6 +53,14 @@ a made-up log written by [`generate.py`](tests/fixtures/generate.py).
 
 The events and how they are combined are listed in [docs/events.md](docs/events.md).
 
+## Desktop app (no terminal for daily use)
+
+On Windows, install Python 3.10+ with Tcl/Tk support, then use GitHub’s **Code → Download ZIP** button, extract it and double-click `CrashTrail.pyw`. The app runs directly from the extracted folder; it needs no account, internet connection or extra Python packages. If Windows asks how to open it, choose Python's windowed launcher (`pythonw.exe`).
+
+If you installed the package, launch `crashtrail-gui` (the Windows `crashtrail-gui.exe` launcher in your Python Scripts or pipx bin directory can also be opened from File Explorer and given a desktop shortcut). On Linux, install your distribution's Tk support (often `python3-tk`).
+
+Choose **Open event logs** for one or more exported XML logs or **Scan this PC** on Windows. Use the time range and planned restart options for your next scan; the timeline includes event evidence. The scan runs in the background; the window stays responsive. Copy the report or save it as text, Markdown or JSON. Computer and user names are redacted in the GUI, just as with the default CLI. No report is uploaded. The original command-line interface remains available for scripts.
+
 ## Install
 
 CrashTrail needs Python 3.10 or newer and has no dependencies.
